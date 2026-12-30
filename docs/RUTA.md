@@ -31,7 +31,7 @@ El número de sacos por muro depende también del relleno, las juntas y los rend
 | 0.3 Interfaz | Cinta propia, panel lateral, croquis original, edición por identificador y registro del proyecto en el libro | Cambiar un muro sin duplicarlo. Guardar, reabrir y reproducir el resultado con sus precios históricos. |
 | 0.4 Obra gris | Mortero, relleno de celdas, concreto, formaleta y acero según planos | Conciliar una viga, una columna y una zapata con una memoria manual. Separar desarrollo, peso, merma y longitudes comerciales. |
 | 0.5 Reportes | Presupuesto por lugar, lista consolidada y despiece. Exportar a PDF | Rastrear cada subtotal al material, elemento y ubicación que lo generaron. |
-| 1.0 Distribución | Pruebas de compatibilidad, firma, instalación y documentación | Verificar en equipos limpios con las arquitecturas de Excel admitidas. Autorizar expresamente cualquier publicación pública. |
+| 1.0 Distribución | Pruebas de compatibilidad, firma, instalación y documentación | Verificar en equipos limpios con las arquitecturas de Excel admitidas. Publicar los binarios firmados junto con las notas de versión. |
 
 Una etapa posterior puede incorporar análisis de precios unitarios, cuadrillas y equipo. Llevar el costo directo por unidad de obra separado de la compra de presentaciones completas.
 

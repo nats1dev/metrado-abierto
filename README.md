@@ -1,10 +1,10 @@
 # Metrado Abierto
 
-Complemento para cuantificar materiales y estimar compras en Excel de escritorio para Windows. Versión 0.1 de desarrollo. Licencia MIT. El propietario decide cuándo publicar el repositorio.
+Complemento para cuantificar materiales y estimar compras en Excel de escritorio para Windows. Versión 0.1 de desarrollo. Proyecto de código abierto con [licencia MIT](LICENSE).
 
 ## Probar sin instalar
 
-Abre `MetradoAbierto.html` en un navegador moderno. Funciona localmente. Introduce el lugar y el código del material, ajusta las medidas y agrega la partida al proyecto. Descarga el CSV antes de cerrar. Las mediciones se conservan solo en memoria. La vista previa calcula el material principal de cada elemento y emplea precios ficticios en quetzales.
+Descarga [MetradoAbierto.html](https://github.com/nats1dev/metrado-abierto/raw/refs/heads/main/MetradoAbierto.html) y ábrelo en un navegador moderno. Funciona localmente. Introduce el lugar y el código del material, ajusta las medidas y agrega la partida al proyecto. Descarga el CSV antes de cerrar. Las mediciones se conservan solo en memoria. La vista previa calcula el material principal de cada elemento y emplea precios ficticios en quetzales.
 
 ## Complemento principal para Windows
 
