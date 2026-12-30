@@ -43,3 +43,49 @@ Falla(()=>Tablas.Exacto(1.0000000000000001m));
 com[1,1]="Ajeno";
 Falla(()=>Tablas.Leer(Tablas.Detalle,com).ToArray());
 Console.WriteLine("UDF y matrices de libro correctas sin Excel.");
+
+var excel = new Simulador();
+var hojas=excel.Worksheets;
+hojas[Tablas.Config]=new(Tablas.Matriz(Tablas.Config,[["Demo","Empresa","GTQ","SI","MA-1"]]));
+hojas[Tablas.Catalogo]=new(Tablas.Matriz(Tablas.Catalogo,[Tablas.Ficha(m)]));
+hojas[Tablas.Detalle]=new(Tablas.Matriz(Tablas.Detalle,[]));
+hojas[Tablas.Compra]=new(Tablas.Matriz(Tablas.Compra,[]));
+var libro=new Libro(excel);
+var d=hojas[Tablas.Detalle];
+var c=hojas[Tablas.Compra];
+void Ejecutar(string orden,Elemento? valor,bool aceptar=true) =>
+    libro.Ejecutar(orden,(_,_,_,_,_)=>valor,_=>aceptar);
+Ejecutar("Muro",null);
+Igual(d.UltimaEscritura,0);
+var uno=e with { Largo=1, Alto=1, Merma=0 };
+Ejecutar("Muro",uno);
+Ejecutar("Duplicar",uno with { Id=Guid.NewGuid() });
+Igual(c.Datos[2,13],25d);
+Igual(d.UltimaEscritura,1);
+Ejecutar("Editar",uno with { Largo=2 });
+Igual(d.Datos[2,1],uno.Id.ToString());
+Igual(c.Datos[2,13],38d);
+Ejecutar("Eliminar",null,false);
+Igual(c.Datos[2,13],38d);
+hojas[Tablas.Catalogo].Datos[2,6]=6d;
+Ejecutar("Recalcular",null);
+Igual(c.Datos[2,17],30.4d);
+Ejecutar("Eliminar",null);
+Igual(c.Datos[2,13],13d);
+c.Fallar=true;
+try { Ejecutar("Muro",uno); throw new Exception("Falta fallo"); }
+catch (InvalidOperationException ex) when (ex.Message=="simulado") { }
+Igual(Tablas.Leer(Tablas.Detalle,d.Datos).Count(),1);
+Igual(c.Datos[2,13],13d);
+Igual(excel.ScreenUpdating && excel.EnableEvents,true);
+hojas[Tablas.Config].Datos[2,3]="USD";
+try { Ejecutar("Recalcular",null); throw new Exception("Aceptó mezcla de monedas"); }
+catch (InvalidOperationException ex) when (ex.Message.Contains("moneda")) { }
+
+var codigo=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Cinta.cs.txt"));
+var xml=System.Xml.Linq.XDocument.Parse(codigo.Split("\"\"\"")[1]);
+var botones=xml.Descendants().Where(n=>n.Name.LocalName=="button").ToArray();
+Igual(botones.Length,11);
+Igual(botones.Select(n=>n.Attribute("id")!.Value).Distinct().Count(),11);
+Igual(botones.All(n=>n.Attribute("onAction")!.Value=="Accion"),true);
+Console.WriteLine("XML y operaciones de libro simuladas correctas.");

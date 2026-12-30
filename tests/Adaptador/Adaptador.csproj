@@ -10,5 +10,7 @@
     <PackageReference Include="ExcelDna.Integration" Version="1.9.0" />
     <Compile Include="../../src/Excel/Funciones.cs" Link="Funciones.cs"/>
     <Compile Include="../../src/Excel/Tablas.cs" Link="Tablas.cs"/>
+    <Compile Include="../../src/Excel/Libro.cs" Link="Libro.cs"/>
+    <None Include="../../src/Excel/Cinta.cs" Link="Cinta.cs.txt" CopyToOutputDirectory="PreserveNewest"/>
   </ItemGroup>
 </Project>

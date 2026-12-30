@@ -5,7 +5,7 @@ public sealed record Material(string Codigo, Tipo Tipo, string Proveedor, string
 {
     public string Unidad => Tipo switch { Tipo.Muro => "u", Tipo.Piso => "m²", Tipo.Losa => "m³",
         _ => throw new ArgumentException("Tipo inválido.") };
-    public override string ToString() => $"{Codigo} · {Proveedor} · {Revision}";
+    public override string ToString() => $"{Codigo} · {Proveedor} · {Revision} · {Precio:G}/{Unidad} · paso {Paso:G}";
 
     public void Validar()
     {
