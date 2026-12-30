@@ -17,6 +17,7 @@ jobs:
       - run: node --test referencia/tests/motor.test.cjs referencia/tests/panel.test.cjs
       - run: dotnet build MetradoAbierto.slnx -c Release
       - run: dotnet run --project tests/Pruebas -c Release --no-build
+      - run: dotnet run --project tests/Adaptador -c Release --no-build
       - name: Verificar ambos paquetes
         shell: pwsh
         run: |

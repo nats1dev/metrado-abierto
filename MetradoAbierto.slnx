@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/Rendimiento.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Motor/Motor.csproj" />
   </Folder>
@@ -6,6 +9,7 @@
     <Project Path="src/Excel/MetradoAbierto.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Adaptador/Adaptador.csproj" />
     <Project Path="tests/Pruebas/Pruebas.csproj" />
   </Folder>
 </Solution>

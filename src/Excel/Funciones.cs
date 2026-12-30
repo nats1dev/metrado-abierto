@@ -17,7 +17,7 @@ public static class Funciones
             {
                 Tipo tipo = (datos[i, 0] as string)?.Trim().ToUpperInvariant() switch
                 {
-                    "MURO" => Tipo.Muro, "PISO" => Tipo.Piso, "LOSA" => Tipo.Losa,
+                    "MURO" => Tipo.Muro, "PISO" => Tipo.Piso, "LOSA" or "CONCRETO" => Tipo.Losa,
                     _ => throw new ArgumentException()
                 };
                 decimal Leer(int j) => datos[i,j] is double d && double.IsFinite(d)

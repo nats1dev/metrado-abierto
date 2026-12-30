@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Motor/Motor.csproj" />
+    <PackageReference Include="ExcelDna.Integration" Version="1.9.0" />
+    <Compile Include="../../src/Excel/Funciones.cs" Link="Funciones.cs"/>
+    <Compile Include="../../src/Excel/Tablas.cs" Link="Tablas.cs"/>
+  </ItemGroup>
+</Project>

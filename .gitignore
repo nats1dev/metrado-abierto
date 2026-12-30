@@ -10,3 +10,4 @@ obj/
 *.xll
 .env*
 node_modules/
+BenchmarkDotNet.Artifacts/
