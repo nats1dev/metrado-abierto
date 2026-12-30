@@ -4,6 +4,13 @@ using MetradoAbierto;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 
+if (args is ["--excel", var ruta])
+{
+    if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Se requiere Excel en Windows.");
+    ExcelReal.Ejecutar(ruta);
+    return;
+}
+
 if (!args.Contains("--rapido"))
 {
     BenchmarkSwitcher.FromAssembly(typeof(Lotes).Assembly).Run(args);
