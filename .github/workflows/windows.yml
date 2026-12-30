@@ -1,0 +1,33 @@
+name: Windows XLL
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: node --test referencia/tests/motor.test.cjs referencia/tests/panel.test.cjs
+      - run: dotnet build MetradoAbierto.slnx -c Release
+      - run: dotnet run --project tests/Pruebas -c Release --no-build
+      - name: Verificar ambos paquetes
+        shell: pwsh
+        run: |
+          $dir = 'src/Excel/bin/Release/net10.0-windows/publish'
+          foreach ($suffix in @('', '64')) {
+            $path = "$dir/MetradoAbierto-AddIn${suffix}-packed.xll"
+            if (!(Test-Path $path)) { throw "Falta $path" }
+            Get-FileHash $path -Algorithm SHA256
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MetradoAbierto-Windows
+          path: src/Excel/bin/Release/net10.0-windows/publish/*-packed.xll
+          if-no-files-found: error

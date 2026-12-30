@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Motor/Motor.csproj" />
+  </Folder>
+  <Folder Name="/src/Excel/">
+    <Project Path="src/Excel/MetradoAbierto.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Pruebas/Pruebas.csproj" />
+  </Folder>
+</Solution>
