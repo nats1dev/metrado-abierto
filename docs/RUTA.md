@@ -16,13 +16,15 @@
 |---|---|---|
 | [Muro, 00:25](https://plugcad.com/wp-content/uploads/2026/12/cm4-video-lista.mp4#t=25) | 4 × 2.40 m, vano 0, módulo 0.40 × 0.20 m, desperdicio 5%, precio 0.80 | 9.60 m² / 0.08 m² = 120. Con merma son 126 unidades y 100.80 de costo de bloque. El total de 246.14 incluye otros insumos. |
 | [Compra, 00:05](https://plugcad.com/wp-content/uploads/2026/12/cm4-video-lista.mp4#t=5) | 4.431 m³ de arena se compran como 4.5 m³ | Un incremento de 0.5 m³ es coherente con el ejemplo. Cada proveedor puede tener otro incremento. |
-| [Piso, 00:02](https://plugcad.com/wp-content/uploads/2026/12/cm4-video-comparar.mp4#t=2) | 20 m², merma 7%, cobertura 1.44 m²/caja | 21.4 m² requieren 15 cajas. En nuestro modelo la compra equivale a 21.6 m². |
-| [Acero, 00:02](https://plugcad.com/wp-content/uploads/2026/12/cm4-video-despiece.mp4#t=2) | El listado identifica forma, calibre, piezas, longitud y peso | Para validar el peso se requiere longitud desarrollada definida en plano y masa lineal por calibre. No inferir ganchos ni traslapes por defecto. |
+| [Piso, 00:09](https://plugcad.com/wp-content/uploads/2026/12/cm4-video-comparar.mp4#t=9) | 20 m², merma 7%, cobertura 1.44 m²/caja | 21.4 m² requieren 15 cajas. En nuestro modelo la compra equivale a 21.6 m². |
+| [Acero, 00:03](https://plugcad.com/wp-content/uploads/2026/12/cm4-video-despiece.mp4#t=3) | El listado identifica forma, calibre, piezas, longitud y peso | Para validar el peso se requiere longitud desarrollada definida en plano y masa lineal por calibre. No inferir ganchos ni traslapes por defecto. |
 | [Reportes, 00:21](https://plugcad.com/wp-content/uploads/2026/12/cm4-video-pdf.mp4#t=21) | Resumen por material, consumo y compra | Mantener importes de consumo y de compra por separado. |
 
 El número de sacos por muro depende también del relleno, las juntas y los rendimientos. La cifra mostrada en un video no se incorpora como coeficiente universal.
 
-## Hitos y criterios de salida
+## Hitos originales y criterios de salida
+
+Consulta [ROADMAP](../ROADMAP.md) para la secuencia vigente. El MVP adelanta parte de la interfaz antes de validar el host.
 
 | Etapa | Implementación | Prueba para cerrar |
 |---|---|---|
