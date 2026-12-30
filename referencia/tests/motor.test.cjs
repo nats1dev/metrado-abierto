@@ -1,0 +1,15 @@
+const test=require("node:test"), a=require("node:assert/strict"),m=require("../src/motor.js");
+const muro={tipo:"muro",lugar:"A",codigo:"BL",largo:4,alto:2.4,vanos:0,modL:.4,modH:.2,merma:5,paso:1,precio:.8};
+const piso={tipo:"piso",lugar:"B",codigo:"P",largo:4,alto:5,vanos:0,merma:7,paso:1.44,precio:100};
+const losa={...piso,tipo:"losa",espesor:.12,merma:3,paso:.5,precio:1100};
+test("Muro de referencia",()=>{const r=m.calcular(muro);a.deepEqual([r.area,r.neto,r.consumo,r.costo],[9.6,120,126,100.8])});
+test("Vano y compra entera",()=>{let r=m.calcular({...muro,vanos:1.8});a.deepEqual([r.neto,r.consumo,r.pedido],[97.5,102.375,103])});
+test("Sin desperdicio",()=>a.equal(m.calcular({...muro,merma:0}).pedido,120));
+test("Piso por caja",()=>{let r=m.calcular(piso);a.deepEqual([r.consumo,r.lotes,r.pedido,r.desembolso],[21.4,15,21.6,2160])});
+test("Losa",()=>{let r=m.calcular(losa);a.deepEqual([r.neto,r.consumo,r.pedido],[2.4,2.472,2.5])});
+test("Límites",()=>{a.equal(m.compra(4.5,.5),4.5);a.equal(m.compra(4.50001,.5),5);a.equal(m.compra(4.431,.5),4.5)});
+test("Agrupar antes de redondear",()=>{const r={...muro,largo:1,alto:1,merma:0};a.equal(m.agrupar([r,{...r,lugar:"B"}])[0].pedido,25)});
+test("Precio independiente de la cantidad",()=>{const p={...muro,precio:1.6};a.equal(m.calcular(p).consumo,126);a.equal(m.calcular(p).costo,201.6);a.equal(m.agrupar([muro,p]).length,2)});
+test("Identidad comercial",()=>{a.equal(m.agrupar([piso,{...piso,paso:2},{...piso,codigo:"otro"}]).length,3)});
+test("Rechazar datos inválidos",()=>{for(const c of [{vanos:9.6},{vanos:10},{paso:0},{merma:-1},{modH:0},{precio:NaN},{paso:.5}])a.throws(()=>m.calcular({...muro,...c}))});
+test("Exportación rectangular sin fórmulas introducidas por el usuario",()=>{const [d,c]=m.tablas([{...muro,lugar:"=1+2"},piso,losa]);for(const t of [d,c])a.ok(t.every(f=>f.length===t[0].length));a.equal(d[1][0],"'=1+2")});

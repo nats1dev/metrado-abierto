@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metrado Abierto · Presupuestos</title>
+<link rel="stylesheet" href="estilo.css">
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+</head><body>
+<main>
+<header><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path fill="#147262" d="M1 11 20 1l19 10v18L20 39 1 29z"/><path fill="none" stroke="white" stroke-width="2" d="m2 11 18 10 18-10M20 21v17M10 16l19-10M1 20l19 10 19-10"/></svg><div><h1>Metrado Abierto</h1><small>MATERIALES &nbsp; / &nbsp; GUATEMALA</small></div><span id="modo">Local</span></header>
+<nav aria-label="Elemento"><button data-t="muro" aria-pressed="true">Muro</button><button data-t="piso">Piso</button><button data-t="losa">Losa</button></nav>
+<div class="panel">
+<form id="datos">
+<h2>Medición</h2><p class="nota" id="nota"></p>
+<div class="grid" id="campos"></div>
+<p class="nota">Precios ilustrativos en Q por unidad de consumo. Sustitúyelos por tu cotización.</p>
+</form>
+<section id="ficha">
+<svg id="croquis" viewBox="0 0 320 136" role="img" aria-label="Esquema de la superficie bruta"></svg>
+<div id="resultados" aria-live="polite"></div>
+<button id="agregar" class="principal">Añadir al proyecto</button>
+</section>
+</div>
+<section class="obra"><h2>Compra del proyecto</h2><p id="vacio">Añade una medición para empezar. El proyecto se conserva solo mientras este panel esté abierto.</p>
+<div id="partidas"></div><div id="total"></div>
+<div class="acciones"><button id="csv" disabled>Descargar CSV</button><button id="excel" class="principal" hidden>Crear hojas en Excel</button></div>
+<p id="estado" role="status"></p>
+</section>
+<footer>v0.1 · Solo el material principal. El croquis muestra el área bruta. Los descuentos se aplican al cálculo.</footer>
+</main><script src="motor.js"></script><script src="panel.js"></script></body></html>

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metrado Abierto · Presupuestos</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f3f5f2;color:#18332f;font:15px/1.42 "Segoe UI",Arial,sans-serif}main{margin:auto;max-width:940px;padding:24px}header,nav,.acciones,.fila{display:flex;align-items:center;gap:12px}h1,h2,p{margin:0}h1{font-size:24px;letter-spacing:-1px}h2{font-size:19px}header span{margin-left:auto;border:1px solid #b9cec7;padding:4px 11px;border-radius:24px;font-size:12px}small{font-size:10px;letter-spacing:1.8px;font-weight:bold}nav{gap:4px;background:#e1e9e4;padding:4px;margin:21px 0 15px;border-radius:11px}button,input{font:inherit;color:inherit;border:1px solid #cbd8d2;border-radius:7px;background:white;padding:10px;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#158572}button:disabled{opacity:.45;cursor:default}nav button{border:0;flex:1;background:none}nav button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #18332f1a;color:#086759}.panel{display:grid;grid-template-columns:1.2fr 1fr;gap:15px}section,form{background:white;border:1px solid #dce5e1;border-radius:14px;padding:22px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.nota,footer,#vacio,#estado{color:#51665f;font-size:13px;margin:9px 0 15px}.nota:last-child{margin:15px 0 0}label{font-size:13px;min-width:0;display:flex;flex-direction:column;justify-content:end;gap:5px}input{width:100%;font-size:16px;color:#155b85;background:#f9fbfc}input:focus,button:focus-visible{outline:2px solid #00a086}#ficha{background:#123f39;color:#f7fffc;display:flex;flex-direction:column;justify-content:space-between}#croquis{width:100%;max-height:180px;min-height:114px}#resultados{margin:10px 0 16px}button.principal{background:#0a6e59;color:white;border:none}#agregar{background:#baf298;color:#103f33;width:100%}button.principal:hover{filter:brightness(1.07)}.fila{padding:8px 0;justify-content:space-between;border-bottom:1px solid #849b962e;overflow-wrap:anywhere;font-size:14px}.fila strong{font-variant-numeric:tabular-nums;text-align:right}#ficha .fila:last-child{font-size:19px;color:#c5fca6;border:0}.obra{margin-top:15px}.acciones{flex-wrap:wrap;margin-top:16px}.fila button{padding:4px 8px;font-size:12px;color:#8c3930}.fila span{flex:1}#total{color:#086759;margin-top:10px}#estado:empty{margin:0}footer{text-align:center}.aviso{color:#ffe498} [hidden]{display:none!important}@media(max-width:700px){main{padding:12px}.panel{grid-template-columns:100%}section,form{padding:15px}.grid{gap:10px}h1{font-size:20px}small{font-size:9px;letter-spacing:1px}header{gap:7px}header svg{width:30px}header span{padding:3px 7px}#croquis{max-height:134px}.fila{font-size:13px;gap:6px}.acciones button{flex:auto}}
+</style>
+
+</head><body>
+<main>
+<header><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path fill="#147262" d="M1 11 20 1l19 10v18L20 39 1 29z"/><path fill="none" stroke="white" stroke-width="2" d="m2 11 18 10 18-10M20 21v17M10 16l19-10M1 20l19 10 19-10"/></svg><div><h1>Metrado Abierto</h1><small>MATERIALES &nbsp; / &nbsp; GUATEMALA</small></div><span id="modo">Local</span></header>
+<nav aria-label="Elemento"><button data-t="muro" aria-pressed="true">Muro</button><button data-t="piso">Piso</button><button data-t="losa">Losa</button></nav>
+<div class="panel">
+<form id="datos">
+<h2>Medición</h2><p class="nota" id="nota"></p>
+<div class="grid" id="campos"></div>
+<p class="nota">Precios ilustrativos en Q por unidad de consumo. Sustitúyelos por tu cotización.</p>
+</form>
+<section id="ficha">
+<svg id="croquis" viewBox="0 0 320 136" role="img" aria-label="Esquema de la superficie bruta"></svg>
+<div id="resultados" aria-live="polite"></div>
+<button id="agregar" class="principal">Añadir al proyecto</button>
+</section>
+</div>
+<section class="obra"><h2>Compra del proyecto</h2><p id="vacio">Añade una medición para empezar. El proyecto se conserva solo mientras este panel esté abierto.</p>
+<div id="partidas"></div><div id="total"></div>
+<div class="acciones"><button id="csv" disabled>Descargar CSV</button><button id="excel" class="principal" hidden>Crear hojas en Excel</button></div>
+<p id="estado" role="status"></p>
+</section>
+<footer>v0.1 · Solo el material principal. El croquis muestra el área bruta. Los descuentos se aplican al cálculo.</footer>
+</main><script>"use strict";
+// Magnitudes en m, m², m³, unidades y quetzales. Sin dependencias de Excel.
+const Motor = (() => {
+  const red = x => Math.round(x * 1e10) / 1e10;
+  function numero(x, min=0, max=1e6) {
+    if (!Number.isFinite(x) || x < min || x > max) throw Error("Revisa los valores y sus unidades.");
+    return x;
+  }
+  function compra(consumo,paso) {
+    numero(consumo,0,1e10); numero(paso,0.0001);
+    return red(Math.ceil(red(consumo/paso))*paso);
+  }
+  function calcular(p) {
+    const {tipo,largo,alto,vanos,merma,precio,paso}=p;
+    numero(largo,0.001,10000); numero(alto,0.001,10000); numero(vanos);
+    numero(merma,0,100); numero(precio); numero(paso,0.0001);
+    const area=red(largo*alto-vanos);
+    if (area<=0) throw Error("El descuento debe ser menor que el área bruta.");
+    let neto,unidad,material;
+    switch (tipo) {
+      case "muro":
+        numero(p.modL,0.001,10); numero(p.modH,0.001,10);
+        if (!Number.isInteger(paso)) throw Error("La compra de bloques requiere un múltiplo entero.");
+        neto=red(area/(p.modL*p.modH)); unidad="u"; material="Bloque";break;
+      case "piso":
+        neto=area; unidad="m²";material="Piso";break;
+      case "losa":
+        numero(p.espesor,0.001,10);
+        neto=red(area*p.espesor);unidad="m³";material="Concreto";break;
+      default: throw Error("Selecciona un elemento.");
+    }
+    const consumo=red(neto*(1+merma/100)), pedido=compra(consumo,paso);
+    if (pedido*precio>1e11) throw Error("Importe fuera del rango del prototipo.");
+    return {area,neto,unidad,material,consumo,pedido,costo:red(consumo*precio),
+      desembolso:red(pedido*precio),lotes:Math.round(pedido/paso)};
+  }
+  function agrupar(filas) {
+    const grupos=new Map();
+    for (const fila of filas) {
+      const r=calcular(fila);
+      const id=JSON.stringify([fila.tipo,fila.codigo,fila.modL,fila.modH,fila.paso,fila.precio]);
+      if(!grupos.has(id)) grupos.set(id,{codigo:fila.codigo,material:r.material,unidad:r.unidad,
+        paso:fila.paso,precio:fila.precio,consumo:0});
+      const g=grupos.get(id);
+      g.consumo=red(g.consumo+r.consumo);
+    }
+    return Array.from(grupos.values(),g=>{
+      const pedido=compra(g.consumo,g.paso);
+      return {...g,pedido,costo:red(g.consumo*g.precio),desembolso:red(pedido*g.precio)};
+    });
+  }
+  const seguro=x=>typeof x==="string" && /^[\s]*[=+@-]/.test(x) ? "'"+x : x;
+  function tablas(filas){
+    const detalle=[["Lugar","Elemento","Código","Largo m","Alto o ancho m","Deducción m²","Módulo L m","Módulo H m","Espesor m","Área m²","Unidad","Neto","Merma %","Consumo","Q por unidad","Costo Q"]];
+    const resumen=[["Código","Material","Unidad","Consumo","Paso de venta","Compra","Q por unidad","Costo Q","Compra Q"]];
+    for (const p of filas) {
+      const r=calcular(p);
+      detalle.push([p.lugar,p.tipo,p.codigo,p.largo,p.alto,p.vanos,p.modL??"",p.modH??"",p.espesor??"",r.area,r.unidad,r.neto,p.merma,r.consumo,p.precio,r.costo].map(seguro));
+    }
+    for(const g of agrupar(filas)) resumen.push([g.codigo,g.material,g.unidad,g.consumo,g.paso,g.pedido,g.precio,g.costo,g.desembolso].map(seguro));
+    return [detalle,resumen];
+  }
+  return {calcular,compra,agrupar,tablas};
+})();
+if(typeof module!=="undefined") module.exports=Motor;
+</script><script>"use strict";
+const el=id=>document.getElementById(id);
+const fmt=(n,d=4)=>n.toLocaleString("es-GT",{maximumFractionDigits:d});
+const q=n=>"Q "+n.toLocaleString("es-GT",{minimumFractionDigits:2,maximumFractionDigits:2});
+const tipos={
+  muro:{codigo:"BL-15",alto:2.4,modL:0.4,modH:0.2,merma:5,paso:1,precio:5,
+    nota:"Usa las medidas modulares del bloque, incluida la junta. Se estima por área, sin despiece de cortes."},
+  piso:{codigo:"POR-60",alto:5,merma:7,paso:1.44,precio:100,
+    nota:"Indica los m² que cubre una caja y el precio por m². La merma depende del patrón y los cortes."},
+  losa:{codigo:"CON-01",alto:5,espesor:0.12,merma:3,paso:0.5,precio:1100,
+    nota:"Losa maciza de espesor uniforme. Indica el volumen mínimo por incremento de venta del proveedor."}
+};
+const datos={};let tipo="muro";const filas=[];
+const unidades={muro:"u",piso:"m²",losa:"m³"};
+function mostrar(t) {
+  tipo=t;
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===t)));
+  const {nota,...v}=tipos[t];el("nota").textContent=nota;
+  const labels={lugar:"Lugar",codigo:"Código de material",largo:"Largo (m)",alto:t==="muro"?"Alto (m)":"Ancho (m)",
+    vanos:"Descuento (m²)",merma:"Desperdicio (%)",modL:"Largo modular (m)",modH:"Alto modular (m)",
+    espesor:"Espesor (m)",paso:t==="piso"?"Cobertura (m²/caja)":"Paso de venta ("+unidades[t]+")",precio:"Precio (Q/"+unidades[t]+")"};
+  const valores=datos[t]??{lugar:"Torre A",codigo:v.codigo,largo:4,alto:v.alto,vanos:0,merma:v.merma,...v};
+  el("campos").replaceChildren();
+  for (const [k,val] of Object.entries(valores)) {
+    const l=document.createElement("label"),i=document.createElement("input");
+    l.textContent=labels[k]; i.name=k;i.required=true;
+    if(k!=="codigo"&&k!=="lugar"){i.type="number";i.step="any";i.min="0";}
+    else i.maxLength=60;
+    i.value=val;l.append(i);el("campos").append(l);
+  }
+  actualizar();
+}
+function leer() {
+  const p={tipo};
+  for(const i of el("datos").elements){
+    if(!i.value.trim()) throw Error("Completa todos los campos.");
+    p[i.name]=i.type==="number"?i.valueAsNumber:i.value.trim();
+  }
+  return p;
+}
+function linea(dest,a,b) {
+  const div=document.createElement("div");div.className="fila";
+  const label=document.createElement("span"),valor=document.createElement("strong");
+  label.textContent=a;valor.textContent=b;div.append(label,valor);el(dest).append(div);return div;
+}
+function dibujo(p) {
+  const s=Math.min(228/p.largo,84/p.alto),w=p.largo*s,h=p.alto*s,x=148-w/2,y=58-h/2;
+  const a=tipo==="muro"?Math.max(p.modL*s,5):tipo==="piso"?22:10;
+  const b=tipo==="muro"?Math.max(p.modH*s,4):tipo==="piso"?22:10;
+  const patron=tipo==="losa"?"M0 10L10 0":"M0 "+b+"V0H"+a;
+  el("croquis").innerHTML=`<defs><pattern id="pat" width="${a}" height="${b}" x="${x}" y="${y}" patternUnits="userSpaceOnUse"><path d="${patron}" stroke="#79b6a5" fill="none" stroke-width="1.2"/></pattern></defs>
+  <g stroke="#bcf4ad" fill="none"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#pat)"/>
+  <path d="M${x} 106v8m0 -4h${w}m0 -4v8M270 ${y}h8m-4 0v${h}m-4 0h8"/></g>
+  <g fill="white" font-size="12" text-anchor="middle"><text x="148" y="129">${fmt(p.largo)} m</text><text transform="translate(295 58) rotate(-90)">${fmt(p.alto)} m</text></g>`;
+}
+function actualizar(){
+  datos[tipo]=Object.fromEntries(new FormData(el("datos")));
+  el("resultados").replaceChildren();el("agregar").disabled=true;
+  try {
+    const p=leer(),r=Motor.calcular(p);dibujo(p);
+    linea("resultados","Área neta",fmt(r.area)+" m²");
+    linea("resultados","Cantidad neta",fmt(r.neto)+" "+r.unidad);
+    linea("resultados","Con desperdicio",fmt(r.consumo)+" "+r.unidad);
+    linea("resultados","Compra individual",fmt(r.pedido)+" "+r.unidad+(tipo==="piso"?" · "+r.lotes+" cajas":""));
+    linea("resultados","Costo de consumo",q(r.costo));linea("resultados","Costo de compra",q(r.desembolso));
+    el("agregar").disabled=false;
+  }catch(e){el("croquis").replaceChildren();el("resultados").textContent=e.message;}
+}
+function resumen(){
+  el("estado").textContent="";el("partidas").replaceChildren();el("total").replaceChildren();
+  el("csv").disabled=el("excel").disabled=!filas.length;
+  el("vacio").textContent=filas.length?"Se agrupa antes de redondear. Usa un código distinto por producto. Exporta antes de cerrar el panel.":"Añade una medición para empezar. El proyecto se conserva solo mientras este panel esté abierto.";
+  filas.forEach((p,i)=>{
+    const r=Motor.calcular(p),f=linea("partidas",p.lugar+" · "+p.codigo,fmt(r.consumo)+" "+r.unidad);
+    const b=document.createElement("button");b.textContent="Quitar";
+    b.onclick=()=>{filas.splice(i,1);resumen()};f.append(b);
+  });
+  if(!filas.length)return;
+  let suma=0;
+  for(const g of Motor.agrupar(filas)){
+    linea("total",g.codigo+" · "+fmt(g.pedido)+" "+g.unidad+" × Q "+fmt(g.precio,6),q(g.desembolso));suma+=g.desembolso;
+  }
+  linea("total","Total de compra",q(suma));
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>mostrar(b.dataset.t));
+el("datos").oninput=actualizar;el("datos").onsubmit=e=>e.preventDefault();
+el("agregar").onclick=()=>{filas.push(leer());resumen()};
+el("csv").onclick=()=>{
+  const csv=Motor.tablas(filas).map(tabla=>tabla.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n")).join("\r\n\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));
+  a.download="Metrado.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+};
+el("excel").onclick=async()=>{
+  const boton=el("excel");boton.disabled=true;
+  try{
+    const tablas=Motor.tablas(filas);
+    await Excel.run(async ctx=>{
+      const sufijo=Date.now().toString(36);
+      tablas.forEach((tabla,i)=>{
+        const hoja=ctx.workbook.worksheets.add((i?"Compra_":"Detalle_")+sufijo);
+        const rango=hoja.getRangeByIndexes(0,0,tabla.length,tabla[0].length);
+        rango.values=tabla;
+        const cab=rango.getRow(0);cab.format.fill.color="#123F39";
+        cab.format.font.color="#FFFFFF";cab.format.font.bold=true;
+        rango.format.autofitColumns();
+        if(i)hoja.activate();
+      });
+      await ctx.sync();
+    });
+    el("estado").textContent="Se crearon dos hojas con valores fijos. Guarda el libro.";
+  }catch(e){el("estado").textContent="Revisa el libro y los permisos. "+e.message;}
+  finally{boton.disabled=!filas.length;}
+};
+mostrar("muro");
+if(typeof Office!=="undefined")Office.onReady(info=>{
+  if(info.host===Office.HostType.Excel&&Office.context.requirements.isSetSupported("ExcelApi","1.7")){
+    el("modo").textContent="Excel";el("excel").hidden=false;el("excel").disabled=!filas.length;
+  }
+});
+</script></body></html>
